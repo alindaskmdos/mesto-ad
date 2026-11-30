@@ -19,7 +19,11 @@ import {
   openModalWindow,
   setCloseModalWindowEventListeners,
 } from "./components/modal.js";
-import { clearValidation, enableValidation } from "./components/validation.js";
+import {
+  clearValidation,
+  enableValidation,
+  toggleButtonState,
+} from "./components/validation.js";
 
 const validationSettings = {
   formSelector: ".popup__form",
@@ -62,12 +66,9 @@ let currentUserId = null;
 let selectedCard = null;
 
 const setButtonLoading = (button, isLoading, defaultText, loadingText) => {
-  const isInvalid = button.form?.matches(":invalid") ?? false;
-
   button.setAttribute("aria-busy", String(isLoading));
   button.textContent = isLoading ? loadingText : defaultText;
-  button.disabled = isLoading || isInvalid;
-  button.classList.toggle(validationSettings.inactiveButtonClass, isInvalid);
+  button.disabled = isLoading;
 };
 
 const renderProfile = ({ name, about, avatar }) => {
@@ -159,24 +160,38 @@ const handleFormSubmit = async (
     validationSettings.submitButtonSelector,
   );
   const defaultText = submitButton.textContent.trim();
+  const inputs = Array.from(
+    form.querySelectorAll(validationSettings.inputSelector),
+  );
+  const disabledStates = inputs.map((input) => input.disabled);
 
-  if (!currentUserId || submitButton.disabled || !form.checkValidity()) {
+  if (
+    !currentUserId ||
+    submitButton.disabled ||
+    submitButton.getAttribute("aria-busy") === "true" ||
+    !form.checkValidity()
+  ) {
     return;
   }
 
   setButtonLoading(submitButton, true, defaultText, loadingText);
+  inputs.forEach((input) => {
+    input.disabled = true;
+  });
 
   try {
     const result = await request();
 
     onSuccess(result);
     closeModalWindow(modal);
-    form.reset();
-    clearValidation(form, validationSettings);
   } catch (error) {
     console.error("Не удалось сохранить форму:", error);
   } finally {
+    inputs.forEach((input, index) => {
+      input.disabled = disabledStates[index];
+    });
     setButtonLoading(submitButton, false, defaultText, loadingText);
+    toggleButtonState(inputs, submitButton, validationSettings);
   }
 };
 

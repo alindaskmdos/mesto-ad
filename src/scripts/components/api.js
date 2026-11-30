@@ -1,5 +1,5 @@
-const cohort = import.meta.env.VITE_MESTO_COHORT?.trim();
-const token = import.meta.env.VITE_MESTO_TOKEN?.trim();
+const cohort = "apf-cohort-203";
+const token = "6496526c-783d-4912-95b8-6a36324fdaa1";
 
 const config = {
   baseUrl: `https://mesto.nomoreparties.co/v1/${cohort}`,
@@ -16,12 +16,6 @@ const getResponseData = (response) => {
 };
 
 const request = (path, options = {}) => {
-  if (!cohort || !token) {
-    return Promise.reject(
-      new Error("Укажите VITE_MESTO_COHORT и VITE_MESTO_TOKEN в .env.local"),
-    );
-  }
-
   return fetch(`${config.baseUrl}${path}`, {
     ...options,
     headers: config.headers,

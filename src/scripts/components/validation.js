@@ -30,14 +30,40 @@ const checkInputValidity = (form, input, settings) => {
   showInputError(form, input, message, settings);
 };
 
-const updateSubmitButton = (form, settings) => {
+const hasInvalidInput = (inputs) => {
+  return inputs.some((input) => !input.validity.valid);
+};
+
+const disableSubmitButton = (submitButton, settings) => {
+  submitButton.classList.add(settings.inactiveButtonClass);
+  submitButton.disabled = true;
+};
+
+const enableSubmitButton = (submitButton, settings) => {
+  submitButton.classList.remove(settings.inactiveButtonClass);
+  submitButton.disabled = false;
+};
+
+export const toggleButtonState = (inputs, submitButton, settings) => {
+  if (hasInvalidInput(inputs)) {
+    disableSubmitButton(submitButton, settings);
+  } else {
+    enableSubmitButton(submitButton, settings);
+  }
+};
+
+const setEventListeners = (form, settings) => {
   const inputs = Array.from(form.querySelectorAll(settings.inputSelector));
   const submitButton = form.querySelector(settings.submitButtonSelector);
-  const isInvalid = inputs.some((input) => !input.validity.valid);
-  const isLoading = submitButton.getAttribute("aria-busy") === "true";
 
-  submitButton.classList.toggle(settings.inactiveButtonClass, isInvalid);
-  submitButton.disabled = isInvalid || isLoading;
+  toggleButtonState(inputs, submitButton, settings);
+
+  inputs.forEach((input) => {
+    input.addEventListener("input", () => {
+      checkInputValidity(form, input, settings);
+      toggleButtonState(inputs, submitButton, settings);
+    });
+  });
 };
 
 export const clearValidation = (form, settings) => {
@@ -45,19 +71,14 @@ export const clearValidation = (form, settings) => {
     hideInputError(form, input, settings);
   });
 
-  updateSubmitButton(form, settings);
+  const submitButton = form.querySelector(settings.submitButtonSelector);
+
+  disableSubmitButton(submitButton, settings);
 };
 
 export const enableValidation = (settings) => {
   document.querySelectorAll(settings.formSelector).forEach((form) => {
     form.setAttribute("novalidate", "");
-    updateSubmitButton(form, settings);
-
-    form.querySelectorAll(settings.inputSelector).forEach((input) => {
-      input.addEventListener("input", () => {
-        checkInputValidity(form, input, settings);
-        updateSubmitButton(form, settings);
-      });
-    });
+    setEventListeners(form, settings);
   });
 };
