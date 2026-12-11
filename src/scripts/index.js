@@ -22,7 +22,6 @@ import {
 import {
   clearValidation,
   enableValidation,
-  toggleButtonState,
 } from "./components/validation.js";
 
 const validationSettings = {
@@ -168,8 +167,7 @@ const handleFormSubmit = async (
   if (
     !currentUserId ||
     submitButton.disabled ||
-    submitButton.getAttribute("aria-busy") === "true" ||
-    !form.checkValidity()
+    submitButton.getAttribute("aria-busy") === "true"
   ) {
     return;
   }
@@ -191,7 +189,6 @@ const handleFormSubmit = async (
       input.disabled = disabledStates[index];
     });
     setButtonLoading(submitButton, false, defaultText, loadingText);
-    toggleButtonState(inputs, submitButton, validationSettings);
   }
 };
 

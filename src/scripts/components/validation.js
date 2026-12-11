@@ -44,7 +44,7 @@ const enableSubmitButton = (submitButton, settings) => {
   submitButton.disabled = false;
 };
 
-export const toggleButtonState = (inputs, submitButton, settings) => {
+const toggleButtonState = (inputs, submitButton, settings) => {
   if (hasInvalidInput(inputs)) {
     disableSubmitButton(submitButton, settings);
   } else {
