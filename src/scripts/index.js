@@ -19,10 +19,7 @@ import {
   openModalWindow,
   setCloseModalWindowEventListeners,
 } from "./components/modal.js";
-import {
-  clearValidation,
-  enableValidation,
-} from "./components/validation.js";
+import { clearValidation, enableValidation } from "./components/validation.js";
 
 const validationSettings = {
   formSelector: ".popup__form",
